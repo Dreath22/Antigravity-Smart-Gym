@@ -13,21 +13,18 @@ import { Exercise } from "@/constants/exercises"
 export default function Home() {
   const { setTheme, theme } = useTheme()
   const [selectedMuscle, setSelectedMuscle] = useState<Exercise['muscleGroup'] | null>(null)
-
-  // Find the exact exercise schema for the clicked muscle group
-  const activeExercise = useMemo(() => {
-    if (!selectedMuscle) return null;
-    return exercises.find(ex => ex.muscleGroup === selectedMuscle) || null;
-  }, [selectedMuscle])
+  const [activeExerciseDetail, setActiveExerciseDetail] = useState<Exercise | null>(null)
 
   // Handlers
   const handleSelectMuscle = (muscle: Exercise['muscleGroup']) => {
     setSelectedMuscle(muscle)
+    setActiveExerciseDetail(null) // Reset detail when switching categories
   }
 
   const handleCloseDialog = (open: boolean) => {
     if (!open) {
       setSelectedMuscle(null)
+      setActiveExerciseDetail(null)
     }
   }
 
@@ -102,7 +99,9 @@ export default function Home() {
 
       {/* The Dialog Component */}
       <SafetyAgent
-        exercise={activeExercise}
+        muscleGroup={selectedMuscle}
+        exerciseDetail={activeExerciseDetail}
+        onSelectExercise={setActiveExerciseDetail}
         isOpen={!!selectedMuscle}
         onOpenChange={handleCloseDialog}
       />

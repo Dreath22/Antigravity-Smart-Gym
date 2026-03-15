@@ -111,8 +111,19 @@
 
 /* Antigravity Custom Styles */
 .glassmorphism-base {
-  @apply bg-white/5 backdrop-blur-xl border border-white/10 dark:bg-zinc-900/40;
+  @apply bg-white/10 backdrop-blur-xl border border-white/20 dark:bg-zinc-900/40 dark:border-white/10;
 }
+
+.dialog-glass {
+  @apply bg-white/95 backdrop-blur-2xl border-4 border-zinc-200 shadow-2xl;
+  background-color: hsl(var(--background) / 0.95);
+}
+
+.dark .dialog-glass {
+  background-color: #09090b !important; /* Force zinc-950 */
+  border-color: #27272a !important;     /* Force zinc-800 */
+}
+ Broadway
 
 .data-card-glow::before {
   content: "";
@@ -122,4 +133,24 @@
   opacity: 0.15;
   border-radius: inherit;
   pointer-events: none;
+}
+
+/* Accessibility Modal High-Contrast Styles */
+.accessibility-modal {
+  scrollbar-width: thick;
+  scrollbar-color: #71717a transparent;
+  font-size: 18px;
+  line-height: 1.5;
+  @apply text-foreground;
+}
+
+.accessibility-modal::-webkit-scrollbar {
+  width: 16px;
+}
+
+.accessibility-modal::-webkit-scrollbar-thumb {
+  background: #71717a;
+  border-radius: 8px;
+  border: 4px solid transparent;
+  background-clip: content-box;
 }
