@@ -20,6 +20,10 @@ export interface Exercise {
   source?: string; // Attribution
 }
 
+export interface ExerciseData extends Exercise {
+  id: string;
+}
+
 export const exercises: Exercise[] = [
   // Chest
   {
@@ -73,6 +77,24 @@ export const exercises: Exercise[] = [
       individual: {
         pros: 'Excellent for "feeling" the chest muscles work and finishing a workout with a deep pump.',
         cons: 'Don\'t let your arms go too far back, or you might strain your shoulder.'
+      }
+    }
+  },
+  {
+    id: 'chest-dip',
+    muscleGroup: 'Chest',
+    name: 'Chest Dip',
+    variation: 'Bodyweight or Weighted',
+    primaryRisk: 'Excessive glenohumeral extension / Scapular anterior tilt',
+    mitigationStrategy: 'Lean forward to prioritize pectoralis recruitment. Terminate eccentric phase when shoulders are level with elbows.',
+    analysis: {
+      professional: {
+        pros: 'Excellent compound movement for lower pectoralis and triceps; high mechanical tension.',
+        cons: 'High demand on shoulder stability; risk of AC joint irritation if depth is excessive.'
+      },
+      individual: {
+        pros: 'One of the best bodyweight exercises for building a strong chest and arms.',
+        cons: 'Can be very tough on the shoulders if you go too deep.'
       }
     }
   },
@@ -132,6 +154,24 @@ export const exercises: Exercise[] = [
       }
     }
   },
+  {
+    id: 'lat-pulldown',
+    muscleGroup: 'Back',
+    name: 'Lat Pulldown',
+    variation: 'Wide Grip',
+    primaryRisk: 'Cervical hyperextension (if pulling behind neck)',
+    mitigationStrategy: 'Pull the bar to the upper chest, maintaining a slight lean back. Focus on driving elbows down.',
+    analysis: {
+      professional: {
+        pros: 'Excellent isolation of the latissimus dorsi; adjustable load for all levels.',
+        cons: 'Potential for shoulder impingement if the bar is pulled too far behind the plane of the body.'
+      },
+      individual: {
+        pros: 'A great way to build back strength and prepare for pull-ups.',
+        cons: 'Make sure not to swing your body to get the weight down.'
+      }
+    }
+  },
 
   // Quads
   {
@@ -185,6 +225,24 @@ export const exercises: Exercise[] = [
       individual: {
         pros: 'A great way to safely push your leg muscles to failure at the end of a workout.',
         cons: 'Can be tough on the kneecaps if you kick the weight up too fast or use too much weight.'
+      }
+    }
+  },
+  {
+    id: 'leg-press',
+    muscleGroup: 'Quads',
+    name: 'Leg Press',
+    variation: '45-Degree Machine',
+    primaryRisk: 'Lumbar flexion at bottom of ROM',
+    mitigationStrategy: 'Ensure lower back remains flat against the pad throughout the movement. Do not lock out knees at the top.',
+    analysis: {
+      professional: {
+        pros: 'Allows for high mechanical tension on the lower body with minimal spinal loading.',
+        cons: 'Risk of "butt wink" (posterior pelvic tilt) if depth is excessive, causing lumbar stress.'
+      },
+      individual: {
+        pros: 'A safe way to lift heavy weights with your legs without worrying about balance.',
+        cons: 'Don\'t let your knees cave inward as you push the weight up.'
       }
     }
   },
@@ -244,6 +302,24 @@ export const exercises: Exercise[] = [
       }
     }
   },
+  {
+    id: 'lying-leg-curl',
+    muscleGroup: 'Hamstrings',
+    name: 'Lying Leg Curl',
+    variation: 'Machine',
+    primaryRisk: 'Lumbar hyperextension',
+    mitigationStrategy: 'Keep hips pressed firmly into the pad. Engage core to prevent lower back arching.',
+    analysis: {
+      professional: {
+        pros: 'Isolates the hamstrings with a focus on the knee flexion function.',
+        cons: 'Potential for lower back strain if the hips lift off the pad during the curl.'
+      },
+      individual: {
+        pros: 'Great for building the back of the legs and improving knee stability.',
+        cons: 'Don\'t let your lower back arch as you lift the weight.'
+      }
+    }
+  },
 
   // Glutes
   {
@@ -297,6 +373,24 @@ export const exercises: Exercise[] = [
       individual: {
         pros: 'Perfect for targeting and "shaping" the glutes individually with high focus.',
         cons: 'Keep your back flat and still; don\'t kick so high that your lower back starts to arch.'
+      }
+    }
+  },
+  {
+    id: 'glute-bridge',
+    muscleGroup: 'Glutes',
+    name: 'Glute Bridge',
+    variation: 'Bodyweight or Weighted',
+    primaryRisk: 'Lumbar hyperextension',
+    mitigationStrategy: 'Focus on squeezing glutes to lift hips; do not push through the lower back.',
+    analysis: {
+      professional: {
+        pros: 'Excellent entry-level exercise for glute activation and hip extension strength.',
+        cons: 'Low range of motion compared to the hip thrust.'
+      },
+      individual: {
+        pros: 'A simple and effective way to wake up your glutes before a workout.',
+        cons: 'Make sure you\'re pushing through your heels, not your toes.'
       }
     }
   },
@@ -356,6 +450,24 @@ export const exercises: Exercise[] = [
       }
     }
   },
+  {
+    id: 'donkey-calf-raise',
+    muscleGroup: 'Calves',
+    name: 'Donkey Calf Raise',
+    variation: 'Machine or Partner',
+    primaryRisk: 'Lumbar stress (if using a partner)',
+    mitigationStrategy: 'Maintain a flat back and a stable base. Focus on the deep stretch at the bottom.',
+    analysis: {
+      professional: {
+        pros: 'Places the gastrocnemius in a fully lengthened position, maximizing mechanical tension.',
+        cons: 'Potential for lower back strain if the weight is not positioned correctly over the hips.'
+      },
+      individual: {
+        pros: 'A great way to target the calves from a different angle for better growth.',
+        cons: 'Make sure your back is supported and flat throughout the exercise.'
+      }
+    }
+  },
 
   // Shoulders
   {
@@ -409,6 +521,24 @@ export const exercises: Exercise[] = [
       individual: {
         pros: 'Fixes "computer posture" by strengthening the muscles that pull your shoulders back.',
         cons: 'Make sure not to poke your head forward; stand tall and pull the rope towards your forehead.'
+      }
+    }
+  },
+  {
+    id: 'reverse-fly-dumbbell',
+    muscleGroup: 'Shoulders',
+    name: 'Rear Delt Fly',
+    variation: 'Dumbbell',
+    primaryRisk: 'Excessive upper trapezius shrugging',
+    mitigationStrategy: 'Focus on pulling the weights out to the sides, not up. Keep shoulders depressed.',
+    analysis: {
+      professional: {
+        pros: 'Isolates the posterior deltoid; improves shoulder balance and posture.',
+        cons: 'Tendency for the upper trapezius to take over if the movement is not controlled.'
+      },
+      individual: {
+        pros: 'Great for building the back of your shoulders and improving your posture.',
+        cons: 'Don\'t use too much weight; focus on the "squeeze" in the back of your shoulders.'
       }
     }
   },
@@ -468,6 +598,24 @@ export const exercises: Exercise[] = [
       }
     }
   },
+  {
+    id: 'cable-bicep-curl',
+    muscleGroup: 'Biceps',
+    name: 'Cable Bicep Curl',
+    variation: 'Straight Bar',
+    primaryRisk: 'Shoulder swinging momentum',
+    mitigationStrategy: 'Keep elbows tucked and core braced. Focus on a controlled squeeze at the top.',
+    analysis: {
+      professional: {
+        pros: 'Provides constant mechanical tension throughout the full range of motion.',
+        cons: 'Potential for pocket strain if the bar is too wide or if the grip is too tight.'
+      },
+      individual: {
+        pros: 'A great way to maintain tension on the muscle for a better pump.',
+        cons: 'Don\'t let the weight pull your shoulders forward as you lower the bar.'
+      }
+    }
+  },
 
   // Triceps
   {
@@ -521,6 +669,24 @@ export const exercises: Exercise[] = [
       individual: {
         pros: 'Great for "finishing" your tricep workout and getting a deep burn in the muscle.',
         cons: 'Keep your upper arm perfectly still; only your forearm should move as you kick back.'
+      }
+    }
+  },
+  {
+    id: 'close-grip-bench-press',
+    muscleGroup: 'Triceps',
+    name: 'Close-Grip Bench Press',
+    variation: 'Barbell',
+    primaryRisk: 'Wrist strain / Elbow flaring',
+    mitigationStrategy: 'Keep hands shoulder-width apart (not closer). Tuck elbows slightly toward the ribs.',
+    analysis: {
+      professional: {
+        pros: 'Compound movement allowing for heavy loading of the triceps and chest.',
+        cons: 'High stress on the wrists and elbows if the grip is too narrow or form is sloppy.'
+      },
+      individual: {
+        pros: 'A powerful way to build arm strength and size.',
+        cons: 'Don\'t let the bar bounce off your chest.'
       }
     }
   },
@@ -580,6 +746,24 @@ export const exercises: Exercise[] = [
       }
     }
   },
+  {
+    id: 'plate-pinch',
+    muscleGroup: 'Forearms',
+    name: 'Plate Pinch',
+    variation: 'Static Hold',
+    primaryRisk: 'Finger joint strain',
+    mitigationStrategy: 'Hold the plates with a strong, active grip. Do not let the plates slide.',
+    analysis: {
+      professional: {
+        pros: 'Excellent for building "crushing" grip strength and finger stability.',
+        cons: 'Potential for finger joint irritation if volume is increased too quickly.'
+      },
+      individual: {
+        pros: 'A simple way to build a very strong grip.',
+        cons: 'Don\'t drop the plates on your toes!'
+      }
+    }
+  },
 
   // Core
   {
@@ -636,6 +820,24 @@ export const exercises: Exercise[] = [
       }
     }
   },
+  {
+    id: 'dead-bug',
+    muscleGroup: 'Core',
+    name: 'Dead Bug',
+    variation: 'Bodyweight',
+    primaryRisk: 'Lumbar arching',
+    mitigationStrategy: 'Press lower back into the floor throughout the movement. Move slowly and with control.',
+    analysis: {
+      professional: {
+        pros: 'Teaches core stabilization while moving the limbs; excellent for spinal health.',
+        cons: 'Requires focus and coordination to perform correctly.'
+      },
+      individual: {
+        pros: 'A great way to learn how to keep your back safe and strong.',
+        cons: 'Keep your movements slow; it\'s not a race.'
+      }
+    }
+  },
 
   // Full Body
   {
@@ -689,6 +891,24 @@ export const exercises: Exercise[] = [
       individual: {
         pros: 'Great for "bulletproofing" your shoulders and teaching your whole body to work together.',
         cons: 'Keep your eyes on the weight at all times to avoid dropping it on yourself.'
+      }
+    }
+  },
+  {
+    id: 'burpee',
+    muscleGroup: 'Full Body',
+    name: 'Burpee',
+    variation: 'Standard',
+    primaryRisk: 'Wrist impact / Lumbar sagging',
+    mitigationStrategy: 'Control the landing of the feet. Maintain core tension throughout the movement.',
+    analysis: {
+      professional: {
+        pros: 'Excellent cardiovascular and metabolic challenge; works multiple muscle groups simultaneously.',
+        cons: 'High impact on the wrists and potential for lower back stress if form is lost under fatigue.'
+      },
+      individual: {
+        pros: 'A tough total-body exercise that gets your heart rate up fast.',
+        cons: 'Take it slow if you\'re new; focus on form over speed.'
       }
     }
   },
@@ -777,6 +997,24 @@ export const exercises: Exercise[] = [
     mediaUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/ae/Exercise_Press_Up.png',
     safetyWarning: 'If pain radiates down the legs (sciatica), stop immediately.',
     source: 'BruceBlaus, CC BY-SA 4.0'
+  },
+  {
+    id: 'bird-dog',
+    muscleGroup: 'Lower Back',
+    name: 'Bird Dog',
+    variation: 'Core Stabilization',
+    primaryRisk: 'Lumbar hyperextension',
+    mitigationStrategy: 'Focus on maintaining a neutral spine. Do not lift the arm and leg too high.',
+    analysis: {
+      professional: {
+        pros: 'Excellent for promoting spinal stability and cross-body coordination.',
+        cons: 'Requires focus to maintain a neutral spine throughout the movement.'
+      },
+      individual: {
+        pros: 'A very safe and effective way to strengthen your back and core.',
+        cons: 'Move slowly and focus on your balance.'
+      }
+    }
   },
   {
     id: 'pendulum-swings-pt',
@@ -910,13 +1148,25 @@ export function generateRoutine(focusGroup: 'Chest' | 'Back' | 'Quads' | 'Hamstr
   if (!focusGroup) return [];
   const focusExercises = exercises.filter(ex => ex.muscleGroup === focusGroup);
   if (focusExercises.length === 0) return [];
+
+  // Create a structured routine: 1 compound, up to 3 accessories, 1 stability
   const primaryCompound = focusExercises[0];
   const accessories = focusExercises.slice(1, 4); 
-  const stabilityPool = ['Core', 'Lower Back', 'Full Body'].includes(focusGroup) ? exercises.filter(ex => ex.muscleGroup === 'Full Body') : exercises.filter(ex => ex.muscleGroup === 'Core');
-  const coreStability = stabilityPool.length > 0 ? stabilityPool[0] : null;
+
   const routine: Exercise[] = [primaryCompound, ...accessories];
-  if (coreStability && routine.length < 5) {
+
+  // Fill with a stability exercise if we have space
+  if (routine.length < 5) {
+    const stabilityPool = ['Core', 'Lower Back', 'Full Body'].includes(focusGroup)
+      ? exercises.filter(ex => ex.muscleGroup === 'Full Body')
+      : exercises.filter(ex => ex.muscleGroup === 'Core');
+
+    if (stabilityPool.length > 0) {
+      // Avoid adding an exercise already in the routine
+      const coreStability = stabilityPool.find(se => !routine.some(re => re.id === se.id)) || stabilityPool[0];
       routine.push(coreStability);
+    }
   }
+
   return routine;
 }

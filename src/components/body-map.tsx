@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useState } from "react"
-import { Activity, Dumbbell, PersonStanding, Flame, ShieldAlert, Footprints, HeartPulse, LocateFixed, Map } from "lucide-react"
+import { Activity, Dumbbell, PersonStanding, Flame, ShieldAlert, Footprints, HeartPulse, LocateFixed, Map, RotateCcw } from "lucide-react"
 import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
 
@@ -15,7 +15,6 @@ interface BodyMapProps {
   selectedMuscle?: MuscleGroup | null;
 }
 
-// Fallback Lucide Icons Mapping
 const muscleIcons: Record<MuscleGroup, React.ElementType> = {
   Chest: Activity,
   Back: ShieldAlert,
@@ -30,11 +29,12 @@ const muscleIcons: Record<MuscleGroup, React.ElementType> = {
   Core: HeartPulse,
   'Lower Back': Map,
   'Full Body': PersonStanding,
+  'Knees': LocateFixed,
 }
 
 const muscleGroupsList: MuscleGroup[] = [
   'Chest', 'Back', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 
-  'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Core', 'Lower Back', 'Full Body'
+  'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Core', 'Lower Back', 'Full Body', 'Knees'
 ]
 
 export function BodyMap({ onSelectMuscle, selectedMuscle }: BodyMapProps) {
@@ -42,23 +42,28 @@ export function BodyMap({ onSelectMuscle, selectedMuscle }: BodyMapProps) {
   const [svgFailed, setSvgFailed] = useState(false)
   const [view, setView] = useState<'front' | 'back'>('front')
 
-  // Handlers for SVG fail simulation or real error
   const handleSvgError = () => setSvgFailed(true)
 
-  // Optional: We can intentionally render the Lucide fallback if svgFailed is true.
-  // We'll use a simplistic placeholder SVG for now to represent the "Anatomy" 
-  // and provide a text/icon list as the reliable fallback/alternative view.
-  
-  // Primary SVG UI
-  // Realistically mapping a full HTML interactive SVG paths takes extensive precise coordinates. 
-  // We simulate a rich SVG container here, and if not populated, gracefully fall back to the grid above.
+  const handleKeyDown = (e: React.KeyboardEvent, muscle: MuscleGroup) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onSelectMuscle(muscle);
+    }
+  }
+
+  const getMuscleClasses = (muscle: MuscleGroup) => cn(
+    "cursor-pointer transition-all duration-300 stroke-[0.5] hover:fill-primary/40 outline-none focus:fill-primary/30",
+    selectedMuscle === muscle
+      ? "fill-primary/60 stroke-primary drop-shadow-[0_0_8px_rgba(var(--primary),0.8)]"
+      : "fill-muted/50 stroke-muted-foreground/50"
+  )
+
   return (
-    <div className="relative w-full max-w-md mx-auto aspect-[1/1.5] flex items-center justify-center rounded-3xl overflow-hidden glassmorphism-base">
-       {/* Background glow effect */}
+    <div className="relative w-full max-w-md mx-auto aspect-[1/1.5] flex items-center justify-center rounded-[3rem] overflow-hidden glassmorphism-base border-4 border-zinc-200 dark:border-zinc-800 shadow-2xl" role="region" aria-label="Interactive body map for muscle selection">
        <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-primary/5 opacity-50 pointer-events-none" />
        
        {svgFailed ? (
-         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 w-full p-4 overflow-y-auto h-full absolute inset-0 content-start z-10 pb-20">
+         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 w-full p-8 overflow-y-auto h-full absolute inset-0 content-start z-10 pb-24">
             {muscleGroupsList.map(muscle => {
               const Icon = muscleIcons[muscle] || Activity
               const isSelected = selectedMuscle === muscle
@@ -67,14 +72,15 @@ export function BodyMap({ onSelectMuscle, selectedMuscle }: BodyMapProps) {
                    key={muscle}
                    onClick={() => onSelectMuscle(muscle)}
                    className={cn(
-                     "flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all duration-300",
+                     "flex flex-col items-center justify-center p-4 rounded-3xl border-4 transition-all duration-300 outline-none focus:ring-4 focus:ring-primary/40",
                      isSelected 
                        ? "border-primary bg-primary/10 text-primary scale-105 shadow-lg shadow-primary/20" 
-                       : "border-muted-foreground/20 hover:border-primary/50 hover:bg-muted text-muted-foreground hover:text-foreground"
+                       : "border-zinc-200 dark:border-zinc-800 hover:border-primary/50 hover:bg-muted text-muted-foreground hover:text-foreground bg-background/50 backdrop-blur-sm"
                    )}
+                   aria-pressed={isSelected}
                 >
                    <Icon className={cn("w-8 h-8 mb-2", isSelected ? "animate-pulse" : "")} />
-                   <span className="font-semibold text-sm tracking-wide">{muscle}</span>
+                   <span className="font-bold text-xs uppercase tracking-widest">{muscle}</span>
                 </button>
               )
             })}
@@ -82,120 +88,128 @@ export function BodyMap({ onSelectMuscle, selectedMuscle }: BodyMapProps) {
        ) : (
          <svg 
            viewBox="0 0 100 150" 
-           className="w-full h-full drop-shadow-2xl"
+           className="w-full h-full drop-shadow-2xl p-4"
            onError={handleSvgError}
+           aria-hidden="true"
          >
-          {/* Common elements */}
-          {/* Head (Decorative) */}
-          <circle cx="50" cy="15" r="10" className="fill-muted/30 stroke-muted-foreground/50 stroke-[0.5]" />
+          <circle cx="50" cy="15" r="8" className="fill-muted/30 stroke-muted-foreground/50 stroke-[0.5]" />
           
           {view === 'front' ? (
-            <>
-              {/* --- Front View --- */}
-              {/* Core */}
+            <g aria-label="Front view muscles">
+              {/* Core / Abs */}
               <path 
-                d="M 35 30 L 65 30 L 60 70 L 40 70 Z" 
+                d="M 40 50 L 60 50 L 58 80 L 42 80 Z"
                 onClick={() => onSelectMuscle('Core')}
-                className={cn(
-                  "cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40",
-                  selectedMuscle === 'Core' ? "fill-primary/60 stroke-primary drop-shadow-[0_0_8px_rgba(var(--primary),0.8)]" : "fill-muted/50 stroke-muted-foreground/50"
-                )}
+                onKeyDown={(e) => handleKeyDown(e, 'Core')}
+                tabIndex={0}
+                role="button"
+                aria-label="Core"
+                className={getMuscleClasses('Core')}
               />
               
               {/* Chest */}
               <path 
-                d="M 30 30 L 70 30 L 65 45 L 35 45 Z" 
+                d="M 32 32 C 32 32, 40 30, 50 30 C 60 30, 68 32, 68 32 L 65 50 L 35 50 Z"
                 onClick={() => onSelectMuscle('Chest')}
-                className={cn(
-                  "cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40",
-                  selectedMuscle === 'Chest' ? "fill-primary/60 stroke-primary drop-shadow-[0_0_8px_rgba(var(--primary),0.8)]" : "fill-muted/50 stroke-muted-foreground/50"
-                )}
+                onKeyDown={(e) => handleKeyDown(e, 'Chest')}
+                tabIndex={0}
+                role="button"
+                aria-label="Chest"
+                className={getMuscleClasses('Chest')}
               />
 
               {/* Quads */}
-              <rect x="36" y="75" width="12" height="35" rx="6" onClick={() => onSelectMuscle('Quads')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Quads' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
-              <rect x="52" y="75" width="12" height="35" rx="6" onClick={() => onSelectMuscle('Quads')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Quads' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
+              <path d="M 35 85 L 48 85 L 46 120 L 37 120 Z" onClick={() => onSelectMuscle('Quads')} onKeyDown={(e) => handleKeyDown(e, 'Quads')} tabIndex={0} role="button" aria-label="Quads" className={getMuscleClasses('Quads')} />
+              <path d="M 52 85 L 65 85 L 63 120 L 54 120 Z" onClick={() => onSelectMuscle('Quads')} onKeyDown={(e) => handleKeyDown(e, 'Quads')} tabIndex={0} role="button" aria-label="Quads" className={getMuscleClasses('Quads')} />
 
-              {/* Calves (Front) */}
-              <rect x="38" y="115" width="8" height="25" rx="4" onClick={() => onSelectMuscle('Calves')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Calves' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
-              <rect x="54" y="115" width="8" height="25" rx="4" onClick={() => onSelectMuscle('Calves')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Calves' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
-            </>
+              {/* Biceps */}
+              <path d="M 22 40 C 22 40, 20 50, 22 65 L 28 65 L 30 40 Z" onClick={() => onSelectMuscle('Biceps')} onKeyDown={(e) => handleKeyDown(e, 'Biceps')} tabIndex={0} role="button" aria-label="Biceps" className={getMuscleClasses('Biceps')} />
+              <path d="M 78 40 C 78 40, 80 50, 78 65 L 72 65 L 70 40 Z" onClick={() => onSelectMuscle('Biceps')} onKeyDown={(e) => handleKeyDown(e, 'Biceps')} tabIndex={0} role="button" aria-label="Biceps" className={getMuscleClasses('Biceps')} />
+
+              {/* Knees */}
+              <circle cx="41.5" cy="123" r="3" onClick={() => onSelectMuscle('Knees')} onKeyDown={(e) => handleKeyDown(e, 'Knees')} tabIndex={0} role="button" aria-label="Knees" className={getMuscleClasses('Knees')} />
+              <circle cx="58.5" cy="123" r="3" onClick={() => onSelectMuscle('Knees')} onKeyDown={(e) => handleKeyDown(e, 'Knees')} tabIndex={0} role="button" aria-label="Knees" className={getMuscleClasses('Knees')} />
+            </g>
           ) : (
-            <>
-              {/* --- Back View --- */}
-              {/* Back (Upper/Mid) */}
+            <g aria-label="Back view muscles">
+              {/* Upper Back / Lats */}
               <path 
-                d="M 30 30 L 70 30 L 65 55 L 35 55 Z" 
+                d="M 32 32 L 68 32 L 65 60 L 35 60 Z"
                 onClick={() => onSelectMuscle('Back')}
-                className={cn(
-                  "cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40",
-                  selectedMuscle === 'Back' ? "fill-primary/60 stroke-primary drop-shadow-[0_0_8px_rgba(var(--primary),0.8)]" : "fill-muted/50 stroke-muted-foreground/50"
-                )}
+                onKeyDown={(e) => handleKeyDown(e, 'Back')}
+                tabIndex={0}
+                role="button"
+                aria-label="Back"
+                className={getMuscleClasses('Back')}
               />
 
               {/* Lower Back */}
               <path 
-                d="M 35 55 L 65 55 L 62 70 L 38 70 Z" 
+                d="M 40 60 L 60 60 L 58 75 L 42 75 Z"
                 onClick={() => onSelectMuscle('Lower Back')}
-                className={cn(
-                  "cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40",
-                  selectedMuscle === 'Lower Back' ? "fill-primary/60 stroke-primary drop-shadow-[0_0_8px_rgba(var(--primary),0.8)]" : "fill-muted/50 stroke-muted-foreground/50"
-                )}
+                onKeyDown={(e) => handleKeyDown(e, 'Lower Back')}
+                tabIndex={0}
+                role="button"
+                aria-label="Lower Back"
+                className={getMuscleClasses('Lower Back')}
               />
 
               {/* Glutes */}
               <path 
-                d="M 36 71 L 64 71 C 65 85, 55 90, 50 90 C 45 90, 35 85, 36 71" 
+                d="M 35 78 C 35 78, 40 95, 50 95 C 60 95, 65 78, 65 78 Z"
                 onClick={() => onSelectMuscle('Glutes')}
-                className={cn(
-                  "cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40",
-                  selectedMuscle === 'Glutes' ? "fill-primary/60 stroke-primary drop-shadow-[0_0_8px_rgba(var(--primary),0.8)]" : "fill-muted/50 stroke-muted-foreground/50"
-                )}
+                onKeyDown={(e) => handleKeyDown(e, 'Glutes')}
+                tabIndex={0}
+                role="button"
+                aria-label="Glutes"
+                className={getMuscleClasses('Glutes')}
               />
 
               {/* Hamstrings */}
-              <rect x="36" y="92" width="12" height="28" rx="6" onClick={() => onSelectMuscle('Hamstrings')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Hamstrings' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
-              <rect x="52" y="92" width="12" height="28" rx="6" onClick={() => onSelectMuscle('Hamstrings')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Hamstrings' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
+              <path d="M 36 98 L 48 98 L 46 125 L 38 125 Z" onClick={() => onSelectMuscle('Hamstrings')} onKeyDown={(e) => handleKeyDown(e, 'Hamstrings')} tabIndex={0} role="button" aria-label="Hamstrings" className={getMuscleClasses('Hamstrings')} />
+              <path d="M 52 98 L 64 98 L 62 125 L 54 125 Z" onClick={() => onSelectMuscle('Hamstrings')} onKeyDown={(e) => handleKeyDown(e, 'Hamstrings')} tabIndex={0} role="button" aria-label="Hamstrings" className={getMuscleClasses('Hamstrings')} />
 
-              {/* Calves (Back) */}
-              <rect x="38" y="122" width="8" height="20" rx="4" onClick={() => onSelectMuscle('Calves')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Calves' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
-              <rect x="54" y="122" width="8" height="20" rx="4" onClick={() => onSelectMuscle('Calves')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Calves' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
-            </>
+              {/* Triceps */}
+              <path d="M 22 40 C 22 40, 20 50, 22 65 L 28 65 L 30 40 Z" onClick={() => onSelectMuscle('Triceps')} onKeyDown={(e) => handleKeyDown(e, 'Triceps')} tabIndex={0} role="button" aria-label="Triceps" className={getMuscleClasses('Triceps')} />
+              <path d="M 78 40 C 78 40, 80 50, 78 65 L 72 65 L 70 40 Z" onClick={() => onSelectMuscle('Triceps')} onKeyDown={(e) => handleKeyDown(e, 'Triceps')} tabIndex={0} role="button" aria-label="Triceps" className={getMuscleClasses('Triceps')} />
+            </g>
           )}
 
-          {/* Shoulders (Visible from both) */}
-          <circle cx="28" cy="32" r="6" onClick={() => onSelectMuscle('Shoulders')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Shoulders' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
-          <circle cx="72" cy="32" r="6" onClick={() => onSelectMuscle('Shoulders')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Shoulders' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
+          {/* Calves (Visible from both, mostly back) */}
+          <path d="M 38 128 L 46 128 L 45 145 L 39 145 Z" onClick={() => onSelectMuscle('Calves')} onKeyDown={(e) => handleKeyDown(e, 'Calves')} tabIndex={0} role="button" aria-label="Calves" className={getMuscleClasses('Calves')} />
+          <path d="M 54 128 L 62 128 L 61 145 L 55 145 Z" onClick={() => onSelectMuscle('Calves')} onKeyDown={(e) => handleKeyDown(e, 'Calves')} tabIndex={0} role="button" aria-label="Calves" className={getMuscleClasses('Calves')} />
 
-          {/* Arms (Visible from both, Biceps for front, Triceps for back) */}
-          <rect x="20" y="40" width="8" height="25" rx="4" onClick={() => onSelectMuscle(view === 'front' ? 'Biceps' : 'Triceps')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", (view === 'front' ? selectedMuscle === 'Biceps' : selectedMuscle === 'Triceps') ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
-          <rect x="72" y="40" width="8" height="25" rx="4" onClick={() => onSelectMuscle(view === 'front' ? 'Biceps' : 'Triceps')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", (view === 'front' ? selectedMuscle === 'Biceps' : selectedMuscle === 'Triceps') ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
+          {/* Shoulders */}
+          <circle cx="30" cy="35" r="5" onClick={() => onSelectMuscle('Shoulders')} onKeyDown={(e) => handleKeyDown(e, 'Shoulders')} tabIndex={0} role="button" aria-label="Shoulders" className={getMuscleClasses('Shoulders')} />
+          <circle cx="70" cy="35" r="5" onClick={() => onSelectMuscle('Shoulders')} onKeyDown={(e) => handleKeyDown(e, 'Shoulders')} tabIndex={0} role="button" aria-label="Shoulders" className={getMuscleClasses('Shoulders')} />
 
-          {/* Forearms (Visible from both) */}
-          <rect x="18" y="70" width="6" height="20" rx="3" onClick={() => onSelectMuscle('Forearms')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Forearms' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
-          <rect x="76" y="70" width="6" height="20" rx="3" onClick={() => onSelectMuscle('Forearms')} className={cn("cursor-pointer transition-colors duration-300 stroke-[0.5] hover:fill-primary/40", selectedMuscle === 'Forearms' ? "fill-primary/60 stroke-primary" : "fill-muted/50 stroke-muted-foreground/50")} />
+          {/* Forearms */}
+          <path d="M 18 70 L 26 70 L 24 95 L 20 95 Z" onClick={() => onSelectMuscle('Forearms')} onKeyDown={(e) => handleKeyDown(e, 'Forearms')} tabIndex={0} role="button" aria-label="Forearms" className={getMuscleClasses('Forearms')} />
+          <path d="M 74 70 L 82 70 L 80 95 L 76 95 Z" onClick={() => onSelectMuscle('Forearms')} onKeyDown={(e) => handleKeyDown(e, 'Forearms')} tabIndex={0} role="button" aria-label="Forearms" className={getMuscleClasses('Forearms')} />
           
         </svg>
        )}
 
        {/* View Toggle Controls */}
-       <div className="absolute bottom-4 left-4 flex gap-2 z-[100]">
+       <div className="absolute bottom-6 left-6 flex gap-2 z-[100]">
          <button 
            onClick={() => setView(v => v === 'front' ? 'back' : 'front')}
-           className="p-2 bg-background/80 backdrop-blur-md rounded-full text-xs font-bold text-primary hover:text-foreground shadow-sm transition-all border border-white/10 hover:scale-110 active:scale-95"
-           title="Rotate Figurine"
+           className="p-3 bg-background border-4 border-zinc-200 dark:border-zinc-800 rounded-2xl text-primary hover:text-foreground shadow-lg transition-all hover:scale-110 active:scale-95 outline-none focus:ring-4 focus:ring-primary/40"
+           title={`Switch to ${view === 'front' ? 'Back' : 'Front'} View`}
+           aria-label={`Switch to ${view === 'front' ? 'Back' : 'Front'} View`}
          >
-           <Activity className={cn("w-4 h-4 transition-transform duration-500", view === 'back' ? "rotate-180" : "")} />
+           <RotateCcw className={cn("w-6 h-6 transition-transform duration-500", view === 'back' ? "rotate-180" : "")} />
          </button>
        </div>
 
        {/* Toggle Fallback Button */}
        <button 
          onClick={() => setSvgFailed(!svgFailed)}
-         className="absolute bottom-4 right-4 p-2 bg-background/80 backdrop-blur-md rounded-full text-xs text-muted-foreground hover:text-foreground shadow-sm transition-colors border border-white/10 z-[100]"
+         className="absolute bottom-6 right-6 p-3 bg-background border-4 border-zinc-200 dark:border-zinc-800 rounded-2xl text-muted-foreground hover:text-foreground shadow-lg transition-all z-[100] outline-none focus:ring-4 focus:ring-primary/40"
          title={svgFailed ? "Switch to Body Map" : "Switch to Icon Grid"}
+         aria-label={svgFailed ? "Switch to Body Map" : "Switch to Icon Grid"}
        >
-         {svgFailed ? <Map className="w-4 h-4" /> : <PersonStanding className="w-4 h-4" />}
+         {svgFailed ? <Map className="w-6 h-6" /> : <PersonStanding className="w-6 h-6" />}
        </button>
     </div>
   )
